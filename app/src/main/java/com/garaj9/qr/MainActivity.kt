@@ -87,38 +87,32 @@ fun MainScreen(modifier: Modifier = Modifier) {
                 })
             } else {
                 val id = extractIdFromJson(scannedCode!!)
+                if (id != null) {
+                    LaunchedEffect(id) {
+                        openUrl(context, id)
+                        scannedCode = null
+                    }
+                }
+
                 Column(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    if (id != null) {
+                    if (id == null) {
                         Text(
-                            text = "Valid Activity Found",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(text = "ID: $id")
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Button(onClick = { openUrl(context, id) }) {
-                            Text("Open URL: example.com/$id/")
-                        }
-                    } else {
-                        Text(
-                            text = "Invalid JSON Format",
+                            text = "Geçersiz JSON Formatı",
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             color = androidx.compose.ui.graphics.Color.Red
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(text = "Scanned: $scannedCode")
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = { scannedCode = null }) {
-                        Text("Scan Again")
+                        Text(text = "Taranan: $scannedCode")
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(onClick = { scannedCode = null }) {
+                            Text("Tekrar Tara")
+                        }
                     }
                 }
             }
@@ -128,11 +122,11 @@ fun MainScreen(modifier: Modifier = Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Camera permission is required to scan QR codes.",
+                    text = "QR kodları taramak için kamera izni gerekiyor.",
                     modifier = Modifier.padding(16.dp)
                 )
                 Button(onClick = { launcher.launch(Manifest.permission.CAMERA) }) {
-                    Text("Grant Permission")
+                    Text("İzin Ver")
                 }
             }
         }
